@@ -1,4 +1,4 @@
-let keys = ["ABC123", "TESTKEY"];
+let keys = [];
 
 export default function handler(req, res) {
 
