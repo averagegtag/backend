@@ -1,13 +1,41 @@
+let keys = ["ABC123", "TESTKEY"];
+
 export default function handler(req, res) {
-    const { key } = req.query;
 
-    const validKeys = ["ABC123", "TESTKEY"];
 
-    if (!key) return res.status(400).json({ success: false });
+    if (req.method === "GET") {
+        const { key } = req.query;
 
-    if (validKeys.includes(key)) {
-        return res.status(200).json({ success: true });
+        if (!key) {
+            return res.status(400).json({ success: false, message: "No key provided" });
+        }
+
+        if (keys.includes(key)) {
+            return res.status(200).json({ success: true });
+        } else {
+            return res.status(403).json({ success: false });
+        }
     }
+    if (req.method === "POST") {
+        const SECRET = "k4e0y4s";
 
-    return res.status(403).json({ success: false });
+        if (req.headers.authorization !== SECRET) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
+
+        const { key } = req.body;
+
+        if (!key) {
+            return res.status(400).json({ success: false, message: "No key provided" });
+        }
+
+        if (keys.includes(key)) {
+            return res.status(400).json({ success: false, message: "Key already exists" });
+        }
+
+        keys.push(key);
+
+        return res.status(200).json({ success: true, message: "Key added" });
+    }
+    return res.status(405).json({ success: false, message: "Method not allowed" });
 }
